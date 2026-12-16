@@ -166,19 +166,21 @@ Builds) **publica a cada push na `main`**: são coisas separadas.
 
 ## Por que Wrangler, e não o `cf`
 
-A Cloudflare está lançando um CLI novo, o **`cf`**, junto com a versão 2 do
-plugin do Vite (config em `cloudflare.config.ts`). Os dois ainda estão em
-**beta**. Como este template é para quem está começando, ele usa o caminho
-estável e documentado no guia oficial do TanStack Start: **Wrangler +
-`@cloudflare/vite-plugin` v1**, com a configuração em `wrangler.jsonc`.
+A Cloudflare lançou um CLI novo, o **`cf`**, junto com a versão 2 do
+plugin do Vite (config em `cloudflare.config.ts`). Os dois saíram do beta em
+dezembro de 2026. Como este template é para quem está começando, ele segue no
+caminho documentado no guia oficial do TanStack Start, que continua mantido:
+**Wrangler + `@cloudflare/vite-plugin` v1**, com a configuração em
+`wrangler.jsonc`.
 
 As dependências usam `^` e o `package-lock.json` é versionado: quem clona
 recebe o que está no lock. O Dependabot abre PRs semanais; antes de mesclar,
 confira que o CI está verde (e `npm run e2e` para mudanças maiores).
 
-Quando o `cf` sair do beta, `npx cf migrate` converte o projeto. A versão
-com `cf` já existe, guardada na branch `cf-v2-beta`. Até lá, não instale o
-`cf` nem crie `cloudflare.config.ts` aqui: misturar os dois quebra o deploy.
+A ida para o `cf` é uma migração feita de uma vez, numa branch:
+`npx cf migrate` converte o projeto. Até ela acontecer, não instale o `cf`,
+não suba o plugin para a v2 nem crie `cloudflare.config.ts` aqui: misturar os
+dois quebra o deploy.
 
 ## Licença
 

@@ -17,11 +17,7 @@ export type AuthFailure =
 
 /** Em que passo a falha aconteceu: muda o texto só nos casos sem causa clara. */
 export type AuthContext =
-  | 'enviar'
-  | 'reenviar'
-  | 'verificar'
-  | 'entrar'
-  | 'criar'
+  'enviar' | 'reenviar' | 'verificar' | 'entrar' | 'criar'
 
 // Forma mínima do erro do cliente do Better Auth (`{ status, code, message }`).
 type RawError = { status?: number; code?: string } | null | undefined
