@@ -374,7 +374,7 @@ describe('regras do projeto (AGENTS.md e src/CLAUDE.md)', () => {
       offenders,
       'O Wrangler é ferramenta de linha de comando (deploy, tipos, D1); ' +
         'não roda dentro do Worker. A config é o wrangler.jsonc e chega ao ' +
-        'código como bindings em env. cloudflare.config.ts é do cf/v2 beta, ' +
+        'código como bindings em env. cloudflare.config.ts é do cf/plugin v2, ' +
         'que este projeto não usa (veja AGENTS.md).',
     ).toEqual([])
   })

@@ -23,7 +23,7 @@ PASSWORD_LOGIN_ENABLED=
 # Worker (`wrangler secret put ACCESS_ALLOWLIST` ou no .prod.vars), nunca vai no wrangler.jsonc.
 ACCESS_ALLOWLIST=
 
-# Teto diário GLOBAL de e-mails com código de login/cadastro (opcional). Vazio = 500 por dia (UTC).
+# Teto diário GLOBAL de e-mails com código de login/cadastro (opcional). Vazio = 100 por dia (UTC).
 # `0` desliga. Ajuste à cota do seu provedor (Resend gratuito: 100 por dia).
 OTP_DAILY_LIMIT=
 

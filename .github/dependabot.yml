@@ -35,6 +35,11 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # O plugin v2 só lê `cloudflare.config.ts` e o Wrangler não publica a saída
+      # dele: a ida para a v2 é a migração inteira (`npx cf migrate`), feita à mão
+      # numa branch (veja o AGENTS.md). A linha v1 segue recebendo correções.
+      - dependency-name: "@cloudflare/vite-plugin"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

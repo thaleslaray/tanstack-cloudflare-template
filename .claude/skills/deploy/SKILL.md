@@ -9,7 +9,7 @@ O agente roda cada comando e edita cada arquivo; o usuário faz o login no
 navegador, informa os valores de produção e diz "pode publicar" antes de cada
 passo que mexe na conta: o `wrangler deploy`, as migrações `--remote`, os
 segredos e o teste de carga. Mostre o comando e espere o sim. A configuração vive em `wrangler.jsonc` e o deploy é com o
-Wrangler. Não use o `cf` aqui (ele está em beta; veja o `AGENTS.md`).
+Wrangler. Não use o `cf` aqui (o template segue no Wrangler + plugin v1; veja o `AGENTS.md`).
 
 ## 0. Antes de começar
 
