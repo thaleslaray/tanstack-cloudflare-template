@@ -1,187 +1,257 @@
+<div align="center">
+
 # tanstack-cloudflare-template
 
-Um app completo rodando inteiro em um único Cloudflare Worker: landing, login
-sem senha (código por e-mail), banco de dados, arquivos, e-mail, tarefas
-agendadas, blog e docs. Feito para você clonar, trocar o texto e publicar.
+**Um app completo, com login, banco de dados e área logada, rodando em um único Cloudflare Worker: clone, troque os textos e publique.**
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/thaleslaray/tanstack-cloudflare-template)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue)](CHANGELOG.md)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020)](https://developers.cloudflare.com/workers/)
+[![TanStack Start](https://img.shields.io/badge/TanStack-Start-0f766e)](https://tanstack.com/start)
+[![Node](https://img.shields.io/badge/node-%E2%89%A522.12-339933)](https://nodejs.org)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
 
-> **O que o botão faz.** Clona o repositório para a sua conta do GitHub/GitLab,
-> cria o Worker, o banco D1 e o bucket R2 (o Durable Object vem junto) e publica.
-> Ele liga o **Workers Builds**: **a partir daí, todo push na `main` publica o
-> app** (inclusive PRs do Dependabot depois de mesclados; só mescle com o CI verde).
-> Na tela de configuração:
->
-> - **Build command:** `npm run build`
-> - **Deploy command:** `npx wrangler deploy && npx wrangler d1 migrations apply DB --remote`
->   (a Cloudflare usa `npx wrangler deploy` por padrão e deixa trocar. Aqui o banco
->   só existe depois do primeiro deploy, então a migração vai **depois** dele.
->   Por isso não é `npm run deploy`, que migra antes).
-> - **Segredos:** a tela pede os do `.dev.vars.example`. Preencha `BETTER_AUTH_SECRET`
->   (obrigatório) e, **para o login funcionar**, `RESEND_API_KEY` e `EMAIL_FROM`.
->   Sem provedor de e-mail em produção, o login **recusa enviar** o código.
-> - Antes de clicar, troque `url` em `src/config/app.ts` pela URL pública
->   (sitemap, canonical e `og:url` saem do build).
+<img src="docs/fluxo.svg" alt="O navegador fala com um único Cloudflare Worker, que serve a landing, o login, a área logada e o blog, e usa o banco D1, os arquivos no R2 e um provedor de e-mail" width="760">
 
-## Pré-requisitos
+</div>
 
-- **Node.js 22 ou mais novo** (`node -v`), **npm** (vem com o Node) e **git**.
-- Conta na Cloudflare só para publicar; rodar local não precisa.
+<details>
+<summary>Sumário</summary>
 
-## Começar em cinco comandos
+- [Por que usar](#por-que-usar)
+- [Antes de publicar](#antes-de-publicar)
+- [Instalação](#instalação)
+- [Uso](#uso)
+- [Três jeitos de rodar](#três-jeitos-de-rodar)
+- [Como é testado](#como-é-testado)
+- [O que vem na caixa](#o-que-vem-na-caixa)
+- [Publicar](#publicar)
+- [Quanto custa](#quanto-custa)
+- [Onde mudar o quê](#onde-mudar-o-quê)
+- [Comandos](#comandos)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Limites conhecidos](#limites-conhecidos)
+- [Contribuindo](#contribuindo)
 
-```bash
-git clone <url-do-seu-repositorio> meu-app && cd meu-app
-npm install
-cp .dev.vars.example .dev.vars        # depois cole um segredo em BETTER_AUTH_SECRET (abaixo)
-npm run db:migrate:local
-npm run dev                           # http://localhost:3000
+</details>
+
+## Por que usar
+
+Todo app novo começa com as mesmas semanas de trabalho: login, banco, e-mail, área logada, tela de conta, página
+de venda. Aqui isso já vem pronto e testado, em português, e você começa direto pelo que o seu produto tem de diferente.
+
+- **Tudo num lugar só:** landing, login por código, área logada, blog e tarefas agendadas no mesmo Worker, sem servidor para cuidar.
+- **Feito para trabalhar com o Claude Code:** comandos prontos para instalar, criar telas e publicar, e regras do projeto que viram teste.
+- **Conta de usuário levada a sério:** baixar os próprios dados, encerrar a conta com prazo para voltar atrás e registro de quem fez o quê.
+
+## Antes de publicar
+
+> [!WARNING]
+> - **Sem provedor de e-mail, ninguém entra no app publicado.** O login manda um código por e-mail; no seu computador ele aparece no terminal, mas na internet o app recusa o pedido até você configurar o envio (por exemplo, o Resend).
+> - **O cadastro vem aberto:** qualquer pessoa com e-mail cria conta. Para liberar só uma lista, mude `accessMode` em `src/config/app.ts`.
+> - **Com o botão Deploy to Cloudflare, todo push na `main` publica o app**, inclusive atualizações automáticas que você mesclar.
+
+## Instalação
+
+### Instalar com um prompt
+
+Abra o **Claude Desktop** na aba **Code** (ou o Claude Code no terminal), cole o texto abaixo e envie:
+
+```text
+Instale o tanstack-cloudflare-template seguindo o guia
+https://raw.githubusercontent.com/thaleslaray/tanstack-cloudflare-template/main/INSTALL.md
+Leia o guia inteiro antes de rodar qualquer comando e me diga o que vai fazer.
 ```
 
-Para gerar o segredo (mínimo de 32 caracteres): `openssl rand -base64 32`. No
-Windows, sem `openssl`:
+> [!NOTE]
+> Precisa de Node 22.12 ou mais novo e git. Conta na Cloudflare, só para publicar.
 
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+### Instalação manual
+
+1. Baixe o projeto e as dependências:
+
+   ```bash
+   git clone https://github.com/thaleslaray/tanstack-cloudflare-template.git meu-app && cd meu-app && npm install
+   ```
+
+2. Rode `cp .dev.vars.example .dev.vars` e cole um segredo na linha `BETTER_AUTH_SECRET=`. Para gerar um:
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+   ```
+
+3. Crie as tabelas e ligue o app em http://localhost:3000:
+
+   ```bash
+   npm run db:migrate:local && npm run dev
+   ```
+
+Para entrar, abra `/login` e peça um código. Ele aparece no terminal do `npm run dev`:
+
+```text
+[auth] código de login para voce@example.com: 123456
 ```
 
-Avisos do `npm install` (como `peer dependency`) pode ignorar; só erro importa.
+## Uso
 
-`npm run e2e` (opcional, Playwright) precisa da porta 3000 **livre**: não rode
-junto com o `npm run dev` (ou use `E2E_PORT=3001 npm run e2e`; a URL do app vem da
-requisição, então nada muda no `.dev.vars`). Na primeira vez rode
-`npx playwright install chromium`.
+Com a pasta aberta no Claude Code, peça em linguagem normal:
 
-Abra http://localhost:3000/login e peça um código. Sem provedor de e-mail
-configurado, ele aparece no terminal do `npm run dev`:
-
-```
-[auth] código de login para voce@exemplo.com: 123456
+```text
+/tela cria uma tela de fornecedores com nome, telefone e situação
 ```
 
-O login com senha é opcional e vem desligado (`PASSWORD_LOGIN_ENABLED=true` no `.dev.vars` liga). As demos em `/demo/*` só existem no `npm run dev`.
+```text
+Troca o nome do app para Agenda Fácil e reescreve a landing para donos de salão.
+```
 
-Com o Claude Code aberto na pasta, `/setup` faz tudo isso, `/google-oauth`
-liga o login com Google, `/tela` cria uma tela nova no visual do app (peça
-"cria uma tela de clientes") e `/deploy` publica.
+```text
+/google-oauth liga o login com Google
+```
+
+```text
+/deploy publica o app na minha conta da Cloudflare
+```
+
+Sem o Claude Code também funciona: veja [Onde mudar o quê](#onde-mudar-o-quê).
+
+## Três jeitos de rodar
+
+| | No seu computador | Botão Deploy | Wrangler (ou `/deploy`) |
+|---|---|---|---|
+| Roda onde | Só na sua máquina | Na sua conta Cloudflare | Na sua conta Cloudflare |
+| Melhor para | Criar e testar | Ver no ar sem usar o terminal | Produto de verdade |
+| Publica quando | Nunca | A cada push na `main` | Quando você manda |
+| Escolhe onde o banco fica | Não se aplica | Não | Sim |
+| Precisa de | Node e git | Contas na Cloudflare e no GitHub ou GitLab | Node, git e conta na Cloudflare |
+
+## Como é testado
+
+| Teste | O que prova |
+|---|---|
+| Testes de unidade (`npm run test`) | Login, limites, encerramento de conta e as regras de código do `AGENTS.md` |
+| Testes no navegador (`npm run e2e`) | Entrar por código, trocar a foto, baixar os dados, encerrar a conta e os cabeçalhos de segurança |
+| Partida a frio (`npm run test:cold`) | O servidor continua respondendo depois de um primeiro pedido abandonado |
+| Build e simulação de deploy | O pacote que iria para a Cloudflare é válido |
+| Busca de segredos (gitleaks) | Nenhuma chave ou senha no histórico do git |
+
+O GitHub roda tudo isso a cada mudança, menos os testes no navegador, que rodam toda segunda-feira ou à mão. Ele
+**nunca publica** o app. Os testes no navegador ficam em [`e2e/`](e2e/); os de unidade, ao lado do código em `src/`.
 
 ## O que vem na caixa
 
-| Camada | Escolha |
-| --- | --- |
-| Framework | TanStack Start (React 19) + TanStack Router e Query |
-| Runtime | Cloudflare Workers, via `@cloudflare/vite-plugin` v1 e Wrangler (as versões estáveis) |
-| Banco | Cloudflare D1 (SQLite) com Drizzle ORM e migrações geradas |
-| Login | Better Auth: código de 6 dígitos por e-mail, Google e GitHub opcionais, senha opcional |
-| Área logada | `/app` com barra lateral (gaveta no celular): painel com números e checklist de primeiro uso, e `/app/configuracoes` (nome, foto, baixar meus dados, encerrar conta) |
-| Foto de perfil | Upload para o R2 (PNG/JPEG/WebP, até 2 MB), servida com cache longo e ETag |
-| Conta | Encerramento em duas fases (sai na hora, apagada pelo cron em 7 dias, lembrete no dia 5) e "baixar meus dados" em JSON |
-| Auditoria | `audit()` com sinks; o padrão grava login, troca de nome, foto e encerramento na tabela `audit_log` |
-| E-mail | `src/lib/email.ts`: Resend, Cloudflare Email Service ou o terminal (sem chave) |
-| Arquivos | R2 (foto de perfil e demo em `/demo/r2`) |
-| Estado | Durable Object `Counter` (demo em `/demo/durable-object`) |
-| Conteúdo | MDX para blog, docs, termos e privacidade, pré-renderizados no build |
-| UI | Tailwind v4 + shadcn/ui, landing montada de `src/content/landing.ts` com 13 formatos de bloco (catálogo em `/blocos`), kit de peças de tela (bancada em `/estilo`), quatro temas em claro e escuro |
-| Proteções | Rate limit por IP, cabeçalhos de segurança, cron diário limpando sessões vencidas e apagando contas encerradas |
-| Qualidade | Biome, Vitest (com as regras do `AGENTS.md` como teste), Playwright (4 specs) |
-| Agentes | `AGENTS.md` (as regras; o `CLAUDE.md` aponta para ele), `DESIGN.md` (a aparência, no formato aberto do Google), `src/CLAUDE.md` (regras visuais do código) e skills em `.claude/skills/` |
+| Parte | O que é |
+|---|---|
+| Base | TanStack Start (React 19), Router e Query, no Cloudflare Workers |
+| Banco | Cloudflare D1 (SQLite) com Drizzle e migrações |
+| Login | Better Auth: código de 6 dígitos por e-mail; Google, GitHub e senha são opcionais |
+| Área logada | `/app`: painel, tela de clientes de exemplo e configurações da conta |
+| Conta | Foto, baixar meus dados e encerramento em duas fases (apagada depois de 7 dias) |
+| E-mail | Resend, Cloudflare Email Service ou o terminal, no seu computador |
+| Arquivos | Cloudflare R2, usado na foto de perfil |
+| Conteúdo | Blog, docs, termos e privacidade em MDX |
+| Visual | Tailwind v4 e shadcn/ui, 13 blocos de landing (`/blocos`), peças de tela (`/estilo`) e quatro temas em claro e escuro |
+| Proteções | Limite de pedidos, cabeçalhos de segurança, auditoria e limpeza diária |
 
-## Scripts
-
-| Script | O que faz |
-| --- | --- |
-| `npm run dev` | `vite dev --port 3000`: o app em workerd local com D1, R2 e DO simulados |
-| `npm run build` | `vite build`: build de produção com prerender das páginas públicas |
-| `npm run sitemap` | gera `public/sitemap.xml` e `public/robots.txt` (roda sozinho antes do build) |
-| `npm run preview` | build e depois serve a saída de produção localmente |
-| `npm run deploy` | migra o banco remoto (`predeploy`), faz o build e `wrangler deploy` |
-| `npm run cf-typegen` | gera `worker-configuration.d.ts` (os tipos do `env`) a partir do `wrangler.jsonc` |
-| `npm run typecheck` | `cf-typegen` e depois o `tsc` |
-| `npm run check` | Biome (lint + formatação); `check:fix` corrige |
-| `npm run test` | Vitest (unidades) |
-| `npm run test:cold` | Sobe um servidor de dev à parte e confere que ele continua respondendo depois de um primeiro pedido abandonado |
-| `npm run e2e` | Playwright contra o servidor de dev (ele sobe o servidor sozinho) |
-| `npm run e2e:ui` | o mesmo Playwright, na interface gráfica dele |
-| `npm run load` / `load:sessoes` | teste de carga com k6, que o script baixa sozinho (veja `load/README.md`); gasta cota, rode só de propósito |
-| `npm run db:generate` | gera a migração a partir de `src/db/*.ts` |
-| `npm run db:migrate:local` / `:remote` | aplica as migrações no D1 local / remoto |
-
-## Onde mudar o quê
-
-- **Nome, descrição, URL pública (SEO e sitemap) e e-mail de suporte**: `src/config/app.ts`
-- **Landing**: `src/content/landing.ts` (é uma lista de blocos; a rota só renderiza). Para ver os 13 formatos e copiar um, abra `/blocos` (dados em `src/content/blocos-exemplo.ts`)
-- **Tema padrão e cores**: `src/config/themes.ts` e os blocos de tokens em `src/styles.css`
-- **Tabelas**: `src/db/schema.ts` → `npm run db:generate` → `npm run db:migrate:local`
-- **Telas**: `src/routes/` (uma rota por arquivo; as demos mostram cada peça)
-- **Área logada**: páginas em `src/routes/_app/` e o menu em `mainNav` (`src/components/app-sidebar.tsx`)
-- **Blog, docs, termos, privacidade**: `content/`
-- **Bindings e cron**: `wrangler.jsonc` (a lista de segredos é o `.dev.vars.example`)
+As demonstrações em `/demo/*` só existem no `npm run dev`.
 
 ## Publicar
 
-Resumo do que `/deploy` faz (detalhes em [content/docs/deploy.mdx](content/docs/deploy.mdx)).
-O `wrangler.jsonc` não tem `database_id` nem `bucket_name`: o Wrangler cria o
-banco D1 e o bucket R2 no primeiro deploy (provisionamento automático).
+### Pelo botão
 
-1. Troque `url` em `src/config/app.ts` pela URL pública.
-2. `npx wrangler login`
-3. Crie `.prod.vars` com os segredos de produção (nomes do `.dev.vars.example`;
-   inclua `RESEND_API_KEY` e `EMAIL_FROM`, senão o login recusa enviar).
-4. Primeiro deploy: crie o banco perto da região do Worker
-   (`npx wrangler d1 create <nome> --location enam`, e grave o `database_id` no
-   `wrangler.jsonc`), depois `npm run db:migrate:remote` (as tabelas antes do app) e
-   `npm run build && npx wrangler deploy --secrets-file .prod.vars` (cria o bucket).
-5. Deploys seguintes: `npm run deploy` (o `predeploy` aplica as migrações antes de publicar).
-6. Uma vez por app, ligue a réplica de leitura do D1: painel → D1 → o banco →
-   Settings → Enable Read Replication (o passo pela API está na skill `/deploy`;
-   não há réplica na América do Sul). O resto da performance já vem no código:
-   cache da sessão, menos consultas por página, pré-carregamento ao passar o mouse,
-   cache imutável dos arquivos com hash e 404 de verdade para arquivo antigo.
-7. Confira **onde o Worker roda** (`curl -sI <url>/login | grep -i cf-placement`).
-   O template tem banco, por isso a região do Worker vem **fixa** perto dele
-   (`placement.region: aws:us-east-1`, D1 em ENAM), e banco e Worker são criados
-   juntos no mesmo lugar (a skill `/deploy` cria o D1 com `--location enam` antes
-   do primeiro deploy). O local do banco não muda depois de criado. **Produto sem
-   banco: tire a região fixa.** **Público fora das Américas: mude banco e região
-   juntos** (ex.: `--location weur` e `aws:eu-west-1`). Ligue `PERF_LOG=1` (uma
-   linha JSON por pedido no `wrangler tail`, com a fila de consultas ao D1 e a
-   região que respondeu) para medir. Medido em 18/11/2026 (D1 em ENAM, cliente no
-   Brasil, p95): região fixa contra automática (`smart`), estático 22 / 28 ms,
-   login 198 / 103, logado 248 / 378, gravação 278 / 507. Só a página pública
-   renderizada no servidor piorou, e as duas ficam dentro da meta de 300 ms.
-   **Antes de medir, confira `cf-placement` (deve mostrar `remote-<local perto do
-   banco>`) e espere a colocação ficar ativa**: a medição de 17/11 errou por isso.
-   Passo a passo na skill `/deploy` ("Onde o Worker roda"); números em
-   `load/README.md`.
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/thaleslaray/tanstack-cloudflare-template)
 
-`BETTER_AUTH_URL` é opcional: a URL vem da requisição.
+Ele copia o repositório para a sua conta do GitHub ou GitLab, cria o Worker, o banco e o bucket, e publica. Na tela
+de configuração, use:
 
-## CI e publicação automática
+- **Build command:** `npm run build`
+- **Deploy command:** `npx wrangler deploy && npx wrangler d1 migrations apply DB --remote` (não use `npm run deploy`: o banco só existe depois do primeiro deploy, então a migração vai por último)
+- **Segredos:** `BETTER_AUTH_SECRET`, `RESEND_API_KEY` e `EMAIL_FROM`
 
-O GitHub Actions (`.github/workflows/ci.yml`) roda em todo push na `main` e em todo
-pull request: tipos, Biome, testes, build, `wrangler deploy --dry-run` e a checagem
-de que o schema e as migrações combinam. O CI **nunca publica**; o Playwright
-(`e2e.yml`) roda à mão e toda segunda. Já o botão **Deploy to Cloudflare** (Workers
-Builds) **publica a cada push na `main`**: são coisas separadas.
+Quando o endereço do app aparecer, faça mais duas coisas: grave-o como o segredo `BETTER_AUTH_URL` e troque `url` em
+`src/config/app.ts` por ele.
 
-## Por que Wrangler, e não o `cf`
+### Pelo Wrangler
 
-A Cloudflare lançou um CLI novo, o **`cf`**, junto com a versão 2 do
-plugin do Vite (config em `cloudflare.config.ts`). Os dois saíram do beta em
-dezembro de 2026. Como este template é para quem está começando, ele segue no
-caminho documentado no guia oficial do TanStack Start, que continua mantido:
-**Wrangler + `@cloudflare/vite-plugin` v1**, com a configuração em
-`wrangler.jsonc`.
+O jeito mais seguro é pedir `/deploy` no Claude Code, que confere cada etapa. À mão:
 
-As dependências usam `^` e o `package-lock.json` é versionado: quem clona
-recebe o que está no lock. O Dependabot abre PRs semanais; antes de mesclar,
-confira que o CI está verde (e `npm run e2e` para mudanças maiores).
+1. Troque `url` em `src/config/app.ts` pelo endereço público e rode `npx wrangler login`.
+2. Crie o banco perto do Worker com `npx wrangler d1 create tanstack-cloudflare-template-db --location enam` e grave o `database_id` no `wrangler.jsonc`. O lugar do banco não muda depois.
+3. Crie o `.prod.vars` com `BETTER_AUTH_SECRET` (novo, diferente do local), `BETTER_AUTH_URL`, `RESEND_API_KEY` e `EMAIL_FROM`.
+4. Rode `npm run db:migrate:remote` e depois `npm run build && npx wrangler deploy --secrets-file .prod.vars`.
 
-A ida para o `cf` é uma migração feita de uma vez, numa branch:
-`npx cf migrate` converte o projeto. Até ela acontecer, não instale o `cf`,
-não suba o plugin para a v2 nem crie `cloudflare.config.ts` aqui: misturar os
-dois quebra o deploy.
+Sem domínio próprio, o endereço só aparece no fim do primeiro deploy: grave-o logo em seguida com
+`npx wrangler secret put BETTER_AUTH_URL`. Nas próximas vezes, basta `npm run deploy`.
+
+O guia completo, com domínio próprio, região do banco e medição de velocidade, está na
+[skill de deploy](.claude/skills/deploy/SKILL.md). Os números medidos estão em [`load/README.md`](load/README.md).
+
+## Quanto custa
+
+O template é gratuito. No seu computador, nada é cobrado. Publicado, ele usa Workers, D1, R2 e Durable Objects, que
+têm uso gratuito com limites; o R2 pede que você ative a assinatura dele na Cloudflare, e o que passar da cota é
+cobrado. O envio de e-mail segue o plano do seu provedor. Confira os preços do
+[Workers](https://developers.cloudflare.com/workers/platform/pricing/) e do
+[R2](https://developers.cloudflare.com/r2/pricing/) antes de publicar.
+
+## Onde mudar o quê
+
+| Quero mudar | Arquivo |
+|---|---|
+| Nome, descrição, endereço público, e-mail de suporte e quem pode entrar | `src/config/app.ts` |
+| Textos e blocos da landing | `src/content/landing.ts` |
+| Tema e cores | `src/config/themes.ts` e `src/styles.css` |
+| Tabelas do banco | `src/db/schema.ts`, depois `npm run db:generate` e `npm run db:migrate:local` |
+| Telas da área logada | `src/routes/_app/app/` e o menu em `src/components/app-sidebar.tsx` |
+| Blog, docs, termos e privacidade | `content/` |
+| Recursos da Cloudflare e tarefas agendadas | `wrangler.jsonc` |
+
+## Comandos
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Liga o app no seu computador, com banco e arquivos simulados |
+| `npm run build` / `npm run preview` | Gera a versão de produção / gera e abre localmente |
+| `npm run deploy` | Migra o banco remoto, gera a versão de produção e publica |
+| `npm run db:generate` | Cria a migração depois de mudar uma tabela |
+| `npm run db:migrate:local` / `:remote` | Aplica as migrações no banco local / no publicado |
+| `npm run check` / `npm run check:fix` | Confere / corrige o estilo do código |
+| `npm run typecheck` | Regenera os tipos da Cloudflare e confere os tipos |
+| `npm run test` / `test:cold` / `e2e` | Roda os [testes](#como-é-testado) |
+| `npm run load` | Teste de carga. Gasta a cota da sua conta: leia [`load/README.md`](load/README.md) antes |
+
+O `npm run e2e` precisa da porta 3000 livre e, na primeira vez, de `npx playwright install chromium`.
+
+## Estrutura do repositório
+
+```text
+src/routes/          as páginas: cada arquivo vira um endereço
+src/components/      as peças de tela e os blocos da landing
+src/lib/             login, e-mail, conta, limites e tarefas agendadas
+src/db/              as tabelas do banco
+src/content/         os textos da landing
+content/             blog, docs, termos e privacidade
+drizzle/             as migrações do banco
+e2e/                 os testes no navegador
+load/                o teste de carga
+docs/                o diagrama deste README
+.claude/skills/      os comandos /setup, /tela, /google-oauth e /deploy
+wrangler.jsonc       a configuração da Cloudflare
+AGENTS.md            as regras do projeto para o agente de código
+DESIGN.md            a aparência: cores, tipografia e peças
+INSTALL.md           guia que o agente segue no "Instalar com um prompt"
+```
+
+## Limites conhecidos
+
+- **Só em português do Brasil.** Não há estrutura para vários idiomas.
+- **O banco não fica no Brasil.** O D1 não tem região na América do Sul; o template vem ajustado para a costa leste dos EUA. Para público fora das Américas, mude a região do banco e a do Worker juntas.
+- **Sem CSP** (a proteção do navegador contra scripts injetados), de propósito: o TanStack usa scripts dentro da página.
+- **Conta encerrada só volta à mão.** Dentro dos 7 dias, quem administra precisa desfazer direto no banco.
+- **Usa o Wrangler e o plugin v1 da Cloudflare,** não o `cf` novo. A linha v1 segue mantida; misturar as duas quebra o deploy. O motivo está [neste post](content/blog/por-que-wrangler-hoje-e-cf-depois.mdx).
+
+## Contribuindo
+
+Veja [CONTRIBUTING.md](CONTRIBUTING.md). Mudanças estão em [CHANGELOG.md](CHANGELOG.md). Para avisar de uma falha de segurança, veja [SECURITY.md](SECURITY.md).
 
 ## Licença
 
-MIT.
+[MIT](LICENSE), Thales Laray.
