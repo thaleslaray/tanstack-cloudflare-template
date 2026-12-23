@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="380" viewBox="0 0 1280 380" role="img" aria-labelledby="titulo desc">
+<title id="titulo">tanstack-cloudflare-template: um app completo em um único Cloudflare Worker.</title>
+<desc id="desc">O navegador fala com um único Cloudflare Worker, que serve a landing, o login, a área logada e o blog, e usa o banco D1, os arquivos no R2 e um provedor de e-mail.</desc>
+<defs>
+<marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" class="ponta"/></marker>
+<linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="g1"/><stop offset="1" class="g2"/></linearGradient>
+</defs>
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;fill:#1f2328}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.cartao{fill:url(#fundo);stroke:#cfd9e6}.g1{stop-color:#eef6ff}.g2{stop-color:#ffffff}
+.fraco{fill:#59636e}.destaque{fill:#0969da}
+.caixa{fill:#ffffff;stroke:#d0d7de;stroke-width:1.5}
+.worker{fill:#ddf4ff;stroke:#0969da;stroke-width:1.5}
+.dentro{fill:#ffffff;stroke:#54aeff}
+.fim{fill:#1a7f37}.claro{fill:#ffffff}
+.etiqueta{fill:#e6f1fd;stroke:#c8def5}
+.fio{fill:none;stroke:#7a9cc4;stroke-width:1.8}.ponta{fill:#7a9cc4}
+.ponto{fill:#0969da}
+@media (prefers-color-scheme:dark){
+text{fill:#e6edf3}
+.cartao{stroke:#25344a}.g1{stop-color:#0f1d31}.g2{stop-color:#0d1117}
+.fraco{fill:#9198a1}.destaque{fill:#58a6ff}
+.caixa{fill:#161b22;stroke:#30363d}
+.worker{fill:#0c2d6b;stroke:#1f6feb}
+.dentro{fill:#0d1117;stroke:#1f6feb}
+.fim{fill:#238636}.claro{fill:#ffffff}
+.etiqueta{fill:#13233a;stroke:#263f5f}
+.fio{stroke:#3d5a80}.ponta{fill:#3d5a80}
+.ponto{fill:#79c0ff}
+}
+@media (prefers-reduced-motion:reduce){.ponto{display:none}}
+</style>
+<rect class="cartao" x="16" y="16" width="1248" height="348" rx="18" stroke-width="1.5"/>
+
+<text x="56" y="78" font-size="14" class="mono fraco">TanStack Start · Cloudflare Workers · MIT</text>
+<text x="54" y="146" font-size="41" font-weight="700" letter-spacing="-1.2">tanstack-cloudflare-template</text>
+<text x="56" y="194" font-size="25">um app completo <tspan class="destaque">em um único Worker.</tspan></text>
+<text x="56" y="228" font-size="17" class="fraco">Clone, troque os textos e publique.</text>
+
+<text x="56" y="282" font-size="13" class="mono fraco">o que já vem pronto</text>
+<g font-size="14" text-anchor="middle">
+<rect class="etiqueta" x="56" y="296" width="150" height="34" rx="17"/><text x="131" y="318">login por código</text>
+<rect class="etiqueta" x="216" y="296" width="126" height="34" rx="17"/><text x="279" y="318">tela de conta</text>
+<rect class="etiqueta" x="352" y="296" width="142" height="34" rx="17"/><text x="423" y="318">tarefas diárias</text>
+<rect class="etiqueta" x="504" y="296" width="100" height="34" rx="17"/><text x="554" y="318">auditoria</text>
+</g>
+
+<path class="fio" d="M790 190H844" marker-end="url(#seta)"/>
+<path class="fio" d="M1034 92H1082" marker-end="url(#seta)"/>
+<path class="fio" d="M1034 190H1082" marker-end="url(#seta)"/>
+<path class="fio" d="M1034 288H1082" marker-end="url(#seta)"/>
+
+<!-- Uma bolinha por caminho, uma de cada vez. Ficam antes das caixas para passar por trás delas. -->
+<circle class="ponto" r="5" opacity="0">
+<animateMotion dur="6s" begin="0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0.2;0.81;1;1" keyTimes="0;0.14;0.18;0.33;1" path="M782 190H900L1000 92H1092"/>
+<animate attributeName="opacity" dur="6s" begin="0s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.32;0.33;1"/>
+</circle>
+<circle class="ponto" r="5" opacity="0">
+<animateMotion dur="6s" begin="2s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0.2;0.81;1;1" keyTimes="0;0.14;0.18;0.33;1" path="M782 190H1092"/>
+<animate attributeName="opacity" dur="6s" begin="2s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.32;0.33;1"/>
+</circle>
+<circle class="ponto" r="5" opacity="0">
+<animateMotion dur="6s" begin="4s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0.2;0.81;1;1" keyTimes="0;0.14;0.18;0.33;1" path="M782 190H900L1000 288H1092"/>
+<animate attributeName="opacity" dur="6s" begin="4s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.32;0.33;1"/>
+</circle>
+
+<g text-anchor="middle">
+<rect class="caixa" x="660" y="162" width="130" height="56" rx="10"/>
+<text x="725" y="187" font-size="16">Navegador</text><text x="725" y="206" font-size="12" class="fraco">quem usa o app</text>
+
+<rect class="worker" x="846" y="56" width="188" height="268" rx="14"/>
+<text x="940" y="86" font-size="16" font-weight="600">Cloudflare Worker</text>
+<g font-size="15">
+<rect class="dentro" x="864" y="104" width="152" height="42" rx="9"/><text x="940" y="130">Landing</text>
+<rect class="dentro" x="864" y="156" width="152" height="42" rx="9"/><text x="940" y="182">Login</text>
+<rect class="dentro" x="864" y="208" width="152" height="42" rx="9"/><text x="940" y="234">Área logada</text>
+<rect class="dentro" x="864" y="260" width="152" height="42" rx="9"/><text x="940" y="286">Blog e docs</text>
+</g>
+
+<rect class="fim" x="1084" y="62" width="150" height="60" rx="12"/>
+<text x="1159" y="89" font-size="17" font-weight="600" class="claro">D1</text><text x="1159" y="108" font-size="12" class="claro">banco de dados</text>
+<rect class="fim" x="1084" y="160" width="150" height="60" rx="12"/>
+<text x="1159" y="187" font-size="17" font-weight="600" class="claro">R2</text><text x="1159" y="206" font-size="12" class="claro">fotos e arquivos</text>
+<rect class="fim" x="1084" y="258" width="150" height="60" rx="12"/>
+<text x="1159" y="285" font-size="17" font-weight="600" class="claro">E-mail</text><text x="1159" y="304" font-size="12" class="claro">Resend ou Cloudflare</text>
+</g>
+</svg>

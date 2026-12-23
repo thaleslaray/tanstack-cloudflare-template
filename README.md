@@ -1,6 +1,6 @@
 <div align="center">
 
-# tanstack-cloudflare-template
+<img src="docs/banner.svg" alt="tanstack-cloudflare-template: um app completo em um único Cloudflare Worker. O navegador fala com o Worker, que serve a landing, o login, a área logada e o blog, e usa o banco D1, os arquivos no R2 e um provedor de e-mail." width="100%">
 
 **Um app completo, com login, banco de dados e área logada, rodando em um único Cloudflare Worker: clone, troque os textos e publique.**
 
@@ -9,8 +9,6 @@
 [![TanStack Start](https://img.shields.io/badge/TanStack-Start-0f766e)](https://tanstack.com/start)
 [![Node](https://img.shields.io/badge/node-%E2%89%A522.12-339933)](https://nodejs.org)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
-
-<img src="docs/fluxo.svg" alt="O navegador fala com um único Cloudflare Worker, que serve a landing, o login, a área logada e o blog, e usa o banco D1, os arquivos no R2 e um provedor de e-mail" width="760">
 
 </div>
 
