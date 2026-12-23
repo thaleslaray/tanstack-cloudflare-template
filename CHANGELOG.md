@@ -13,4 +13,4 @@ Primeira versão numerada. Reúne o que foi feito desde 05/11/2026.
 - **Proteções:** limite de pedidos por IP e por usuário, teto diário de códigos, cabeçalhos de segurança e auditoria.
 - **Velocidade:** Worker fixado perto do banco, menos consultas por página e teste de carga com metas.
 - **Claude Code:** comandos `/setup`, `/tela`, `/google-oauth` e `/deploy`, e regras do projeto conferidas por teste.
-- **Repositório:** licença MIT, guia "Instalar com um prompt", modelos de aviso de erro e de pull request, e release automática.
+- **Repositório:** README com banner animado, licença MIT, guia "Instalar com um prompt", modelos de aviso de erro e de pull request, e release automática.
