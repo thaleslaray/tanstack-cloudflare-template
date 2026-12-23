@@ -47,7 +47,7 @@ Rode `npm run check:fix`, `npm run typecheck` e `npm run test` e leia a saída. 
 - `src/test/` — `cloudflare-workers.ts` (stub), `auth-harness.ts` (Better Auth + D1 local), `fake-db.ts`, `d1-fila.ts` (D1 com atraso para contar consultas em fila). `src/lib/perf-log.ts` — a linha JSON do `PERF_LOG`.
 - `src/rules.test.ts` — regras marcadas com (teste) neste arquivo e em `src/CLAUDE.md`, checadas por texto em todo `src/`.
 - `src/styles.css` — tokens dos temas; `public/_headers` — cabeçalhos das páginas estáticas.
-- `.github/workflows/` — `ci.yml` (conferência a cada push/PR) e `e2e.yml` (Playwright manual e semanal). Nenhum faz deploy.
+- `.github/workflows/` — `ci.yml` (conferência a cada push/PR), `e2e.yml` (Playwright manual e semanal) e `release.yml` (marca `vX.Y.Z` cria a release no GitHub com o texto do `CHANGELOG.md`). Nenhum faz deploy. Versão nova: `version` do `package.json` (`npm version X.Y.Z --no-git-tag-version`, que ajusta o lock), seção no `CHANGELOG.md` e selo do `README.md`, na mesma mudança.
 - `wrangler.jsonc` — Worker e bindings; `worker-configuration.d.ts` — tipos gerados (não editar à mão).
 
 ## Regras

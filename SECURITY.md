@@ -10,6 +10,18 @@ Use o formulário privado do GitHub, que só quem mantém o projeto lê:
 Conte o que acontece, como reproduzir e qual versão (commit) você testou. Nunca
 inclua senhas, chaves ou dados de pessoas reais.
 
+## O que conta como falha
+
+- Entrar na conta de outra pessoa, ou ver e mudar dados dela.
+- Contornar o login, a lista de e-mails liberados ou os limites de pedidos.
+- Segredo, código de login ou dado pessoal aparecendo no log, na página ou no repositório.
+
+## O que não conta
+
+- A falta de CSP e os outros riscos aceitos, já explicados no [AGENTS.md](AGENTS.md).
+- Falha que só existe num app criado a partir daqui, por mudança feita nele: avise quem cuida do app.
+- Falha na própria Cloudflare ou em outro serviço: avise o serviço.
+
 ## O que recebe correção
 
 Só a versão atual da branch `main`. Quem criou um app a partir do template
