@@ -220,7 +220,7 @@ function descobrirNoBuild(cookie, esc) {
           const [de, como = de] = p.trim().split(/\s+as\s+/)
           if (como === exportado) interno = de
         }
-        interno = interno.replace(/\$/g, '\\$')
+        interno = interno.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
         const def = new RegExp(
           // Até 6000 caracteres entre a definição e o `.handler(`: um validador
           // escrito inline pode ser longo. Aceita os três tipos de aspas.
