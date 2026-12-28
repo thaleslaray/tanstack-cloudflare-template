@@ -114,7 +114,7 @@
     "remark-mdx-frontmatter": "^6.0.0",
     "tsx": "^4.23.16",
     "typescript": "~7.0.2",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2",
     "wrangler": "^4.177.0",
     "yaml": "^2.9.1"
